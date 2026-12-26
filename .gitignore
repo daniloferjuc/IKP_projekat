@@ -1,0 +1,12 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# Rezultati prevodjenja
+Debug/
+Release/
+x64/
