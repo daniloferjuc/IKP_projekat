@@ -64,6 +64,7 @@
     <ClCompile Include="TestOkvir.cpp" />
     <ClCompile Include="TestStruktura.cpp" />
     <ClCompile Include="TestKruzniBafer.cpp" />
+    <ClCompile Include="TestHashMapa.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">
