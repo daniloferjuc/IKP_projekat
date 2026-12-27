@@ -6,3 +6,4 @@ void TestoviHashMape();
 void TestoviStabla();
 void TestoviKonfiguracije();
 void TestoviPoruka();
+void TestoviVeze();

@@ -68,6 +68,7 @@
     <ClCompile Include="TestStablo.cpp" />
     <ClCompile Include="TestKonfiguracija.cpp" />
     <ClCompile Include="TestPoruke.cpp" />
+    <ClCompile Include="TestVeza.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">
