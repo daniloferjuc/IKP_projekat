@@ -52,11 +52,13 @@
     <ClInclude Include="Status.h" />
     <ClInclude Include="KruzniBafer.h" />
     <ClInclude Include="HashMapa.h" />
+    <ClInclude Include="Stablo.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Status.cpp" />
     <ClCompile Include="KruzniBafer.cpp" />
     <ClCompile Include="HashMapa.cpp" />
+    <ClCompile Include="Stablo.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

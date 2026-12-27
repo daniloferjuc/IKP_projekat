@@ -28,6 +28,7 @@ int main() {
     PokreniTest("Status: naziv statusa", TestStatusTekst);
     TestoviKruznogBafera();
     TestoviHashMape();
+    TestoviStabla();
 
     return IspisiRezultat() == 0 ? 0 : 1;
 }

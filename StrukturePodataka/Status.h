@@ -10,6 +10,7 @@ enum class Status {
     Zatvoreno,
     NijePronadjeno,
     VecPostoji,
+    NeispravnaStruktura,
     GreskaSistema,
     GreskaMreze
 };
