@@ -7,8 +7,10 @@ enum class Status {
     NemaMemorije,
     Prazno,
     Puno,
+    Zatvoreno,
     NijePronadjeno,
     VecPostoji,
+    GreskaSistema,
     GreskaMreze
 };
 

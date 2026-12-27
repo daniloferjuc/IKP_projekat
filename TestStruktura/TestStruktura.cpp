@@ -8,6 +8,7 @@
 
 #include "Status.h"
 #include "TestOkvir.h"
+#include "Testovi.h"
 
 /* Svaki status mora imati svoj naziv, a nepoznata vrednost ne sme da srusi program. */
 static void TestStatusTekst() {
@@ -25,6 +26,7 @@ int main() {
 #endif
 
     PokreniTest("Status: naziv statusa", TestStatusTekst);
+    TestoviKruznogBafera();
 
     return IspisiRezultat() == 0 ? 0 : 1;
 }

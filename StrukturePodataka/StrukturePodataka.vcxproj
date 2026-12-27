@@ -50,9 +50,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Status.h" />
+    <ClInclude Include="KruzniBafer.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Status.cpp" />
+    <ClCompile Include="KruzniBafer.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

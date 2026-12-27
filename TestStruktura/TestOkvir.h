@@ -24,5 +24,17 @@ void ZabeleziProveru(bool uspeh, const char* uslov, const char* fajl, int linija
  */
 int IspisiRezultat();
 
+/*
+ * Ako uslov nije ispunjen, ispisuje gresku i odmah zavrsava ceo program sa kodom 1.
+ * Poziva se preko makroa ZAHTEVAJ, sa istim parametrima kao ZabeleziProveru.
+ */
+void ZahtevajUslov(bool uspeh, const char* uslov, const char* fajl, int linija);
+
 /* Proverava uslov i nastavlja test i kada uslov nije ispunjen. */
 #define PROVERI(uslov) ZabeleziProveru((uslov), #uslov, __FILE__, __LINE__)
+
+/*
+ * Za uslove bez kojih test ne sme da nastavi, npr. da su sve niti napravljene i zavrsene
+ * pre nego sto se oslobode podaci koje one koriste.
+ */
+#define ZAHTEVAJ(uslov) ZahtevajUslov((uslov), #uslov, __FILE__, __LINE__)
