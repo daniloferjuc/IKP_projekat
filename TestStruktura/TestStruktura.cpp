@@ -30,6 +30,7 @@ int main() {
     TestoviHashMape();
     TestoviStabla();
     TestoviKonfiguracije();
+    TestoviPoruka();
 
     return IspisiRezultat() == 0 ? 0 : 1;
 }

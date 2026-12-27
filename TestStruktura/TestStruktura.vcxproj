@@ -67,10 +67,14 @@
     <ClCompile Include="TestHashMapa.cpp" />
     <ClCompile Include="TestStablo.cpp" />
     <ClCompile Include="TestKonfiguracija.cpp" />
+    <ClCompile Include="TestPoruke.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">
       <Project>{5b1e0f6a-3c41-4d0b-9a57-21a0c6d10001}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Mreza\Mreza.vcxproj">
+      <Project>{5b1e0f6a-3c41-4d0b-9a57-21a0c6d10002}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

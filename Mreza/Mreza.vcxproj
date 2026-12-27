@@ -50,9 +50,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Mreza.h" />
+    <ClInclude Include="Poruke.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Mreza.cpp" />
+    <ClCompile Include="Poruke.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">
