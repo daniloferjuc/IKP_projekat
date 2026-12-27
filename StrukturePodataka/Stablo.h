@@ -79,6 +79,12 @@ public:
      */
     const CvorStabla* NadjiGranu(const CvorStabla* od, uint32_t ciljniId) const;
 
+    /*
+     * Vraca cvor po rednom broju, od 0 do BrojCvorova() - 1, sortirano po ID-ju. Sluzi za
+     * prolazak kroz sve cvorove. Vraca NULL ako stablo nije povezano ili je broj prevelik.
+     */
+    const CvorStabla* PoRedu(unsigned int redniBroj) const;
+
     /* Vraca broj dodatih cvorova. */
     unsigned int BrojCvorova() const;
 

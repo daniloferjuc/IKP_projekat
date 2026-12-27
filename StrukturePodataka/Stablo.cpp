@@ -234,6 +234,10 @@ const CvorStabla* Stablo::NadjiGranu(const CvorStabla* od, uint32_t ciljniId) co
     return cvor;
 }
 
+const CvorStabla* Stablo::PoRedu(unsigned int redniBroj) const {
+    return povezano && redniBroj < brojCvorova ? &cvorovi[redniBroj] : NULL;
+}
+
 unsigned int Stablo::BrojCvorova() const {
     return brojCvorova;
 }

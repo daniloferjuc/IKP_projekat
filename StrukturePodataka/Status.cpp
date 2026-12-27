@@ -11,6 +11,7 @@ const char* StatusTekst(Status status) {
     case Status::NijePronadjeno:      return "Nije pronadjeno";
     case Status::VecPostoji:          return "Vec postoji";
     case Status::NeispravnaStruktura: return "Neispravna struktura";
+    case Status::NeispravanFormat:    return "Neispravan format";
     case Status::GreskaSistema:       return "Greska sistema";
     case Status::GreskaMreze:         return "Greska mreze";
     }

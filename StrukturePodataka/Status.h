@@ -11,6 +11,7 @@ enum class Status {
     NijePronadjeno,
     VecPostoji,
     NeispravnaStruktura,
+    NeispravanFormat,
     GreskaSistema,
     GreskaMreze
 };

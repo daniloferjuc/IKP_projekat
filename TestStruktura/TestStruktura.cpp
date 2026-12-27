@@ -29,6 +29,7 @@ int main() {
     TestoviKruznogBafera();
     TestoviHashMape();
     TestoviStabla();
+    TestoviKonfiguracije();
 
     return IspisiRezultat() == 0 ? 0 : 1;
 }

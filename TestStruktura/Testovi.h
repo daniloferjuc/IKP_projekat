@@ -1,6 +1,7 @@
 #pragma once
 
-/* Pokrecu sve testove za jednu strukturu podataka. */
+/* Svaka funkcija pokrece sve testove za jednu celinu. */
 void TestoviKruznogBafera();
 void TestoviHashMape();
 void TestoviStabla();
+void TestoviKonfiguracije();

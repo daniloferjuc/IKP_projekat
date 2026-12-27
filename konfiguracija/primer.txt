@@ -1,0 +1,18 @@
+# Topologija iz dizajna (dijagram 1).
+
+# T: koliko ms neposredni roditelj ceka potrosaca
+T 2000
+# R: rezerva po nivou, u ms
+R 200
+
+#    id  roditeljId  naziv       adresa     port  potrosnja (W)
+cvor 1   0           Drzava      127.0.0.1  5000  0
+cvor 2   1           Region_1    127.0.0.1  5001  0
+cvor 3   1           Region_2    127.0.0.1  5002  0
+cvor 4   3           Podregion   127.0.0.1  5003  0
+
+# Potrosaci sa istom adresom i portom rade u istom procesu.
+cvor 10  2           Potrosac_A  127.0.0.1  5101  150
+cvor 11  2           Potrosac_B  127.0.0.1  5101  90
+cvor 12  4           Potrosac_C  127.0.0.1  5102  220
+cvor 13  4           Potrosac_D  127.0.0.1  5102  60

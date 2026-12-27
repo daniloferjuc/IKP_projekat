@@ -66,6 +66,7 @@
     <ClCompile Include="TestKruzniBafer.cpp" />
     <ClCompile Include="TestHashMapa.cpp" />
     <ClCompile Include="TestStablo.cpp" />
+    <ClCompile Include="TestKonfiguracija.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">
