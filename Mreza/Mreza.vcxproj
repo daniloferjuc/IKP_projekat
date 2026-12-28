@@ -52,11 +52,13 @@
     <ClInclude Include="Mreza.h" />
     <ClInclude Include="Poruke.h" />
     <ClInclude Include="Veza.h" />
+    <ClInclude Include="SkupSoketa.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Mreza.cpp" />
     <ClCompile Include="Poruke.cpp" />
     <ClCompile Include="Veza.cpp" />
+    <ClCompile Include="SkupSoketa.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">

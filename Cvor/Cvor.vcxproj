@@ -60,11 +60,17 @@
     <ClInclude Include="Posiljalac.h" />
     <ClInclude Include="Rokovi.h" />
     <ClInclude Include="StanjeZahteva.h" />
+    <ClInclude Include="UlazneVeze.h" />
+    <ClInclude Include="VezeDece.h" />
+    <ClInclude Include="Potrosaci.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Cvor.cpp" />
     <ClCompile Include="Rokovi.cpp" />
     <ClCompile Include="StanjeZahteva.cpp" />
+    <ClCompile Include="UlazneVeze.cpp" />
+    <ClCompile Include="VezeDece.cpp" />
+    <ClCompile Include="Potrosaci.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">
