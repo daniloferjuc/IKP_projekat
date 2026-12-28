@@ -8,3 +8,4 @@ void TestoviKonfiguracije();
 void TestoviPoruka();
 void TestoviVeze();
 void TestoviStanjaZahteva();
+void TestoviSistema();

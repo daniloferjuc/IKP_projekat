@@ -63,6 +63,7 @@
     <ClInclude Include="UlazneVeze.h" />
     <ClInclude Include="VezeDece.h" />
     <ClInclude Include="Potrosaci.h" />
+    <ClInclude Include="ServerCvora.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Cvor.cpp" />
@@ -71,6 +72,7 @@
     <ClCompile Include="UlazneVeze.cpp" />
     <ClCompile Include="VezeDece.cpp" />
     <ClCompile Include="Potrosaci.cpp" />
+    <ClCompile Include="ServerCvora.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">

@@ -49,8 +49,7 @@ static unsigned int PodeliNaReci(char* linija, char* reci[NAJVISE_RECI]) {
     }
 }
 
-/* Cita ceo broj bez znaka. Vraca false ako tekst nije broj ili je broj veci od najveci. */
-static bool ProcitajBroj(const char* tekst, uint32_t najveci, uint32_t* broj) {
+bool ProcitajBroj(const char* tekst, uint32_t najveci, uint32_t* broj) {
     uint64_t vrednost = 0;
     if (*tekst == '\0') {
         return false;

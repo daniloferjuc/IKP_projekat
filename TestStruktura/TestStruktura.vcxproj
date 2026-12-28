@@ -59,9 +59,11 @@
   <ItemGroup>
     <ClInclude Include="TestOkvir.h" />
     <ClInclude Include="Testovi.h" />
+    <ClInclude Include="TestnoStablo.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestOkvir.cpp" />
+    <ClCompile Include="TestnoStablo.cpp" />
     <ClCompile Include="TestStruktura.cpp" />
     <ClCompile Include="TestKruzniBafer.cpp" />
     <ClCompile Include="TestHashMapa.cpp" />
@@ -70,8 +72,13 @@
     <ClCompile Include="TestPoruke.cpp" />
     <ClCompile Include="TestVeza.cpp" />
     <ClCompile Include="TestStanjeZahteva.cpp" />
+    <ClCompile Include="TestSistem.cpp" />
     <ClCompile Include="..\Cvor\Rokovi.cpp" />
     <ClCompile Include="..\Cvor\StanjeZahteva.cpp" />
+    <ClCompile Include="..\Cvor\UlazneVeze.cpp" />
+    <ClCompile Include="..\Cvor\VezeDece.cpp" />
+    <ClCompile Include="..\Cvor\Potrosaci.cpp" />
+    <ClCompile Include="..\Cvor\ServerCvora.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">

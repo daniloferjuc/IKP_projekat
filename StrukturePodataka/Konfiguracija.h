@@ -46,3 +46,9 @@ struct GreskaKonfiguracije {
  */
 Status UcitajKonfiguraciju(const char* putanja, Konfiguracija* konfiguracija,
                            GreskaKonfiguracije* greska);
+
+/*
+ * Cita ceo broj bez znaka. Koristi se i za argumente programa.
+ * Vraca false ako tekst nije ceo broj ili je broj veci od najveci.
+ */
+bool ProcitajBroj(const char* tekst, uint32_t najveci, uint32_t* broj);
