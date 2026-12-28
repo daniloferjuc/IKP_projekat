@@ -73,12 +73,15 @@
     <ClCompile Include="TestVeza.cpp" />
     <ClCompile Include="TestStanjeZahteva.cpp" />
     <ClCompile Include="TestSistem.cpp" />
+    <ClCompile Include="TestKlijent.cpp" />
     <ClCompile Include="..\Cvor\Rokovi.cpp" />
     <ClCompile Include="..\Cvor\StanjeZahteva.cpp" />
     <ClCompile Include="..\Cvor\UlazneVeze.cpp" />
     <ClCompile Include="..\Cvor\VezeDece.cpp" />
     <ClCompile Include="..\Cvor\Potrosaci.cpp" />
     <ClCompile Include="..\Cvor\ServerCvora.cpp" />
+    <ClCompile Include="..\Izvor\Klijent.cpp" />
+    <ClCompile Include="..\Izvor\Ispis.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">

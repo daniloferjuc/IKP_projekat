@@ -34,6 +34,7 @@ int main() {
     TestoviVeze();
     TestoviStanjaZahteva();
     TestoviSistema();
+    TestoviKlijenta();
 
     return IspisiRezultat() == 0 ? 0 : 1;
 }

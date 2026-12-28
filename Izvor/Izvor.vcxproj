@@ -57,7 +57,13 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Klijent.h" />
+    <ClInclude Include="Ispis.h" />
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="Izvor.cpp" />
+    <ClCompile Include="Klijent.cpp" />
+    <ClCompile Include="Ispis.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">

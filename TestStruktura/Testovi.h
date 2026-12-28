@@ -9,3 +9,4 @@ void TestoviPoruka();
 void TestoviVeze();
 void TestoviStanjaZahteva();
 void TestoviSistema();
+void TestoviKlijenta();
