@@ -32,6 +32,7 @@ int main() {
     TestoviKonfiguracije();
     TestoviPoruka();
     TestoviVeze();
+    TestoviStanjaZahteva();
 
     return IspisiRezultat() == 0 ? 0 : 1;
 }

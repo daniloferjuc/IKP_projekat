@@ -57,7 +57,14 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Posiljalac.h" />
+    <ClInclude Include="Rokovi.h" />
+    <ClInclude Include="StanjeZahteva.h" />
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="Cvor.cpp" />
+    <ClCompile Include="Rokovi.cpp" />
+    <ClCompile Include="StanjeZahteva.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\StrukturePodataka\StrukturePodataka.vcxproj">

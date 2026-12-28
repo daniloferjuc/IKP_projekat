@@ -90,6 +90,9 @@ static void TestPotrosaci() {
     PROVERI(stablo.Nadji(4)->potrosaci[0] == stablo.Nadji(12));
     PROVERI(stablo.Nadji(4)->potrosaci[1] == stablo.Nadji(13));
     PROVERI(stablo.Nadji(11)->brojPotrosaca == 1);
+    PROVERI(stablo.Nadji(1)->brojUnutrasnjih == 4);
+    PROVERI(stablo.Nadji(3)->brojUnutrasnjih == 2);
+    PROVERI(stablo.Nadji(11)->brojUnutrasnjih == 0);
     PROVERI(stablo.Nadji(11)->potrosaci[0] == stablo.Nadji(11));
 }
 

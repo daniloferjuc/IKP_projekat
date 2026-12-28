@@ -28,6 +28,7 @@ struct CvorStabla {
     unsigned int dubina;            // broj nivoa od korena, 0 za koren
     CvorStabla** potrosaci;         // svi potrosaci u podstablu; za list je to on sam
     unsigned int brojPotrosaca;
+    unsigned int brojUnutrasnjih;   // cvorovi sa decom u podstablu, zajedno sa njim samim
 };
 
 /*
@@ -102,7 +103,8 @@ private:
     void PoveziDecu();
 
     /*
-     * Obilazi stablo od korena i racuna dubinu, visinu i potrosace svakog cvora.
+     * Obilazi stablo od korena i racuna dubinu, visinu, potrosace i broj unutrasnjih
+     * cvorova za svaki cvor.
      * Vraca broj obidjenih cvorova.
      */
     unsigned int Obidji();

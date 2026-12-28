@@ -166,6 +166,7 @@ unsigned int Stablo::Obidji() {
         obidjeno++;
         cvor->dubina = cvor->roditelj != NULL ? cvor->roditelj->dubina + 1 : 0;
         cvor->visina = 0;
+        cvor->brojUnutrasnjih = cvor->brojDece > 0 ? 1 : 0;
         cvor->potrosaci = &sviPotrosaci[brojPotrosaca];
         if (cvor->brojDece > 0) {
             cvor = cvor->deca[0];
@@ -183,6 +184,7 @@ unsigned int Stablo::Obidji() {
                 break;
             }
             roditelj->brojPotrosaca += cvor->brojPotrosaca;
+            roditelj->brojUnutrasnjih += cvor->brojUnutrasnjih;
             if (roditelj->visina < cvor->visina + 1) {
                 roditelj->visina = cvor->visina + 1;
             }
