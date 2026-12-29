@@ -25,7 +25,13 @@ Odgovori na poslednjih nekoliko zahteva se ne broje, jer se stablo gasi pre nego
 Ako merenje ne uspe, u rezimeu ostaje njegov red sa ishodom GRESKA i razlogom, a skripta
 nastavlja sa sledecim merenjem. Procesor, memorija, niti i promene konteksta odnose se na procese
 Cvor.exe. Mreza je zbir bajtova poruka koje su poslali svi cvorovi i Izvor, bez TCP/IP zaglavlja.
+
+Sa opcijom -Profil se umesto ovih testova tri puta ponavlja test 1 sa najvecim brojem potrosaca i
+-UToku zahteva u toku. Svaki put profiler iz Visual Studija (CPU Usage) prati drugi proces: koren,
+jedan podregion i jedan proces sa potrosacima. Dobijeni fajlovi profil-*.diagsession otvaraju se u
+Visual Studiju. Profiler usporava program, pa se ove brojke ne porede sa ostalim merenjima.
 #>
+[CmdletBinding()]                 # da nepoznata opcija bude greska, a ne da se precuti
 param(
     [ValidateSet('Debug', 'Release')] [string] $Verzija = 'Release',
     [int[]] $Potrosaca = @(10, 100, 1000),
@@ -36,7 +42,9 @@ param(
     [int] $T = 2000,
     [int] $R = 200,
     [int] $Radnika = 0,             # radnih niti po cvoru; 0 je podrazumevani broj
-    [int] $NajduzeSekundi = 600     # posle ovoga se merenje prekida
+    [int] $NajduzeSekundi = 600,    # posle ovoga se merenje prekida
+    [switch] $Profil,
+    [string] $Profiler = ''         # putanja do VSDiagnostics.exe; prazno znaci da se trazi sama
 )
 
 $ErrorActionPreference = 'Stop'
@@ -54,6 +62,9 @@ $KASNJENJE_PREKO_T_MS = 1000      # koliko posle roka T odgovaraju spori potrosa
 $TOLERANCIJA_MS = 50              # sistemski sat meri vreme u koracima do 16 ms
 $CEKANJE_POKRETANJA_S = 60
 $CEKANJE_GASENJA_S = 30
+$CEKANJE_PROFILERA_S = 180
+$SESIJA_PROFILERA = 21            # bilo koji broj od 1 do 255
+$ODGOVORA_ZA_PROFIL = 4           # koliko puta vise odgovora nego u testu 1, da merenje traje duze
 
 $osnova = Split-Path -Parent $PSScriptRoot
 $programi = Join-Path $osnova "x64\$Verzija"
@@ -207,6 +218,43 @@ function Tekst([double] $broj, [int] $decimala = 0) {
     return $broj.ToString("F$decimala")
 }
 
+# Vraca putanju do profilera iz najnovijeg instaliranog Visual Studija.
+function NadjiProfiler {
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    if (Test-Path -LiteralPath $vswhere) {
+        foreach ($instalacija in @(& $vswhere -latest -products * -property installationPath)) {
+            $putanja = Join-Path $instalacija 'Team Tools\DiagnosticsHub\Collector\VSDiagnostics.exe'
+            if (Test-Path -LiteralPath $putanja) {
+                return $putanja
+            }
+        }
+    }
+    throw 'Nije pronadjen VSDiagnostics.exe iz Visual Studija. Njegova putanja se zadaje sa -Profiler'
+}
+
+# Izvrsava jednu komandu profilera. Njegov ispis ostaje u folderu merenja.
+function IzvrsiProfiler([string[]] $argumenti, [string] $ispis) {
+    $proces = PokreniProces $Profiler $argumenti $ispis
+    if (-not $proces.WaitForExit($CEKANJE_PROFILERA_S * 1000)) {
+        $proces.Kill()
+        throw "Profiler nije zavrsio za $CEKANJE_PROFILERA_S s. Vidi fajl $ispis"
+    }
+    if ($proces.ExitCode -ne 0) {
+        throw "Profiler je zavrsio sa kodom $($proces.ExitCode). Vidi fajl $ispis"
+    }
+}
+
+function PokreniProfiler([int] $idProcesa, [string] $folder) {
+    $podesavanja = Join-Path (Split-Path -Parent $Profiler) 'AgentConfigs\CpuUsageBase.json'
+    IzvrsiProfiler @('start', $SESIJA_PROFILERA, "/attach:$idProcesa", "`"/loadConfig:$podesavanja`"") `
+        (Join-Path $folder 'profiler-start.txt')
+}
+
+# Zatvara sesiju profilera i pravi .diagsession fajl. Ako ne uspe, sesija je mozda ostala otvorena.
+function ZaustaviProfiler([string] $folder, [string] $ispis) {
+    IzvrsiProfiler @('stop', $SESIJA_PROFILERA, "`"/output:$folder.diagsession`"") (Join-Path $folder $ispis)
+}
+
 # Pokrece i gasi celo stablo. Dok Izvor radi, u $merenje upisuje uzorke i zbirne podatke, pa oni
 # ostaju sacuvani i ako funkcija prekine rad zbog greske.
 function PokreniMerenje($merenje, [string] $folder, $opis, [int] $port) {
@@ -218,6 +266,7 @@ function PokreniMerenje($merenje, [string] $folder, $opis, [int] $port) {
     $gasenje = New-Object System.Threading.EventWaitHandle($false,
         [System.Threading.EventResetMode]::ManualReset, $nazivDogadjaja)
     $izvor = $null
+    $profilerRadi = $false
     try {
         foreach ($id in $idjevi) {
             $ispis = Join-Path $folder "cvor-$id.txt"
@@ -234,6 +283,13 @@ function PokreniMerenje($merenje, [string] $folder, $opis, [int] $port) {
         }
         SacekajSpremne $merenje.Cvorovi
         $procesi = @($merenje.Cvorovi | ForEach-Object { $_.Proces })
+
+        if ($opis.Profilisan -ne 0) {
+            $profilisan = $merenje.Cvorovi | Where-Object { $_.Id -eq $opis.Profilisan }
+            # Oznaka se postavlja pre pokretanja, jer sesija moze da ostane i ako se pokretanje zaglavi.
+            $profilerRadi = $true
+            PokreniProfiler $profilisan.Proces.Id $folder
+        }
 
         $kontekstPre = PromeneKonteksta $procesi
         $pre = Stanje $merenje.Cvorovi
@@ -276,7 +332,23 @@ function PokreniMerenje($merenje, [string] $folder, $opis, [int] $port) {
             $merenje.Kontekst = Tekst (($kontekstPosle - $kontekstPre) / $kontekstSekundi)
         }
         $merenje.IzlazniKod = $izvor.ExitCode
+        if ($profilerRadi) {
+            ZaustaviProfiler $folder 'profiler-stop.txt'
+            $profilerRadi = $false
+            if (-not (Test-Path -LiteralPath "$folder.diagsession")) {
+                throw "Profiler nije napravio fajl $folder.diagsession"
+            }
+        }
     } finally {
+        if ($profilerRadi) {
+            # Pokretanje, merenje ili zaustavljanje nije uspelo. Pokusava se jos jednom, jer bi otvorena
+            # sesija blokirala sledecu sa istim brojem.
+            try {
+                ZaustaviProfiler $folder 'profiler-stop-ponovo.txt'
+            } catch {
+                $merenje.OtvorenaSesija = "Sesija profilera mozda nije zatvorena: $_"
+            }
+        }
         $null = $gasenje.Set()
         $rok = (Get-Date).AddSeconds($CEKANJE_GASENJA_S)
         foreach ($cvor in $merenje.Cvorovi) {
@@ -366,7 +438,7 @@ function Izmeri([string] $naziv, $opis, [int] $port) {
     }
     $merenje = @{
         Cvorovi = @(); Tok = @(); RadnaMB = 0.0; PrivatnaMB = 0.0; Niti = 0; ProcesorMs = 0.0
-        Trajanje = 0.0; Kontekst = 'nedostupno'; IzlazniKod = 0
+        Trajanje = 0.0; Kontekst = 'nedostupno'; IzlazniKod = 0; OtvorenaSesija = ''
     }
     $folder = Join-Path $rezultati $naziv
     $ispisIzvora = ''
@@ -378,6 +450,10 @@ function Izmeri([string] $naziv, $opis, [int] $port) {
         $red['Razlog'] = ObradiIspisIzvora $red $ispisIzvora $merenje.IzlazniKod $opis
     } catch {
         $red['Razlog'] = "$_"
+    }
+    if ($merenje.OtvorenaSesija -ne '') {
+        $red['Razlog'] = "$($red['Razlog']). $($merenje.OtvorenaSesija)"
+        $script:profilerBlokiran = $true
     }
 
     $poslatoBajtova = 0.0
@@ -447,34 +523,56 @@ foreach ($broj in $Potrosaca) {
     }
 }
 
+if ($Profil -and $Profiler -eq '') {
+    $Profiler = NadjiProfiler
+}
+
 $rezultati = Join-Path $osnova ('rezultati\' + (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))
 $null = New-Item -ItemType Directory -Path $rezultati
 # Cilj 1 je celo stablo. Uz cilj 0 Izvor redom trazi sve delove.
 $merenja = @()
-foreach ($broj in $Potrosaca) {
-    $brojZahteva = [int] [Math]::Max(1, [Math]::Floor($Odgovora / $broj))
-    foreach ($najviseUToku in @(@(1, $UToku) | Select-Object -Unique)) {
+$najveci = ($Potrosaca | Measure-Object -Maximum).Maximum
+if ($Profil) {
+    $brojZahteva = [int] [Math]::Max(1, [Math]::Floor($ODGOVORA_ZA_PROFIL * $Odgovora / $najveci))
+    foreach ($praceni in @(@('koren', 1), @('podregion', 100), @('potrosaci', $PRVI_POTROSAC))) {
         $merenja += @{
-            Naziv = "test1-$broj-utoku$najviseUToku"; Potrosaca = $broj; Sporih = 0; Cilj = 1
-            Zahteva = $brojZahteva; UToku = $najviseUToku
+            Naziv = "profil-$($praceni[0])"; Potrosaca = $najveci; Sporih = 0; Cilj = 1
+            Zahteva = $brojZahteva; UToku = $UToku; Profilisan = $praceni[1]
         }
     }
-}
-$najveci = ($Potrosaca | Measure-Object -Maximum).Maximum
-$merenja += @{
-    Naziv = 'test2'; Potrosaca = $najveci; Sporih = 0; Cilj = 0; Zahteva = $Zahteva; UToku = $UToku
-}
-$merenja += @{
-    Naziv = 'test3-spori'; Potrosaca = $najveci; Sporih = [int] [Math]::Floor($najveci / 10); Cilj = 1
-    Zahteva = $ZahtevaSporih; UToku = $UToku
+} else {
+    foreach ($broj in $Potrosaca) {
+        $brojZahteva = [int] [Math]::Max(1, [Math]::Floor($Odgovora / $broj))
+        foreach ($najviseUToku in @(@(1, $UToku) | Select-Object -Unique)) {
+            $merenja += @{
+                Naziv = "test1-$broj-utoku$najviseUToku"; Potrosaca = $broj; Sporih = 0; Cilj = 1
+                Zahteva = $brojZahteva; UToku = $najviseUToku; Profilisan = 0
+            }
+        }
+    }
+    $merenja += @{
+        Naziv = 'test2'; Potrosaca = $najveci; Sporih = 0; Cilj = 0; Zahteva = $Zahteva; UToku = $UToku
+        Profilisan = 0
+    }
+    $merenja += @{
+        Naziv = 'test3-spori'; Potrosaca = $najveci; Sporih = [int] [Math]::Floor($najveci / 10); Cilj = 1
+        Zahteva = $ZahtevaSporih; UToku = $UToku; Profilisan = 0
+    }
 }
 
+$profilerBlokiran = $false        # sledece profilisanje sa istim brojem sesije ne bi uspelo
 $rezime = @()
 $port = $PRVI_PORT
 foreach ($opis in $merenja) {
     $port = NadjiSlobodnePortove $port
     $rezime += Izmeri $opis.Naziv $opis $port
     SacuvajRezime $rezime
+    if ($profilerBlokiran) {
+        Write-Host ''
+        Write-Host 'Preostala profilisanja su preskocena. Pre novog pokusaja zatvoriti sesiju komandom:'
+        Write-Host "& '$Profiler' stop $SESIJA_PROFILERA '/output:$rezultati\prekinuto.diagsession'"
+        break
+    }
     $port += $PORTOVA_PO_MERENJU
 }
 
