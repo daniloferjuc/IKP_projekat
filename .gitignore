@@ -6,6 +6,9 @@
 *.VC.db
 *.VC.opendb
 
+# Rezultati stress testova
+rezultati/
+
 # Rezultati prevodjenja
 Debug/
 Release/
