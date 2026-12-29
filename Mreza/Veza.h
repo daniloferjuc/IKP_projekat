@@ -8,6 +8,15 @@
 /* Najveci broj neposlatih bajtova jedne veze, 16 MiB. */
 const uint32_t NAJVECI_IZLAZNI_BAFER = 16 * 1024 * 1024;
 
+/* Broj bajtova koje su poslale i primile sve veze u ovom procesu, od njegovog pokretanja. */
+struct Saobracaj {
+    uint64_t poslato;
+    uint64_t primljeno;
+};
+
+/* Vraca trenutni saobracaj. Sme da je pozove bilo koja nit. */
+Saobracaj UkupanSaobracaj();
+
 /*
  * Jedna stalna TCP veza preko koje se salju i primaju cele poruke, bez blokiranja.
  *

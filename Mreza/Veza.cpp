@@ -8,6 +8,17 @@
 static const uint32_t POCETNI_ULAZNI_BAFER = 16 * 1024;
 static const uint32_t POCETNI_IZLAZNI_BAFER = 16 * 1024;
 
+// Menjaju se i citaju samo preko Interlocked funkcija, jer ih dele sve veze i niti.
+static volatile LONGLONG ukupnoPoslato = 0;
+static volatile LONGLONG ukupnoPrimljeno = 0;
+
+Saobracaj UkupanSaobracaj() {
+    Saobracaj saobracaj;
+    saobracaj.poslato = static_cast<uint64_t>(InterlockedExchangeAdd64(&ukupnoPoslato, 0));
+    saobracaj.primljeno = static_cast<uint64_t>(InterlockedExchangeAdd64(&ukupnoPrimljeno, 0));
+    return saobracaj;
+}
+
 Veza::Veza()
     : soket(INVALID_SOCKET), ulaz(NULL), ulazKapacitet(0), ulazPocetak(0), ulazKraj(0),
       izlaz(NULL), izlazKapacitet(0), izlazPocetak(0), izlazKraj(0), poslednjiNapredak(0),
@@ -134,6 +145,7 @@ Status Veza::Primi(const uint8_t** podaci, uint32_t* duzina) {
             }
         }
         ulazKraj += static_cast<uint32_t>(primljeno);
+        InterlockedExchangeAdd64(&ukupnoPrimljeno, primljeno);
     }
 }
 
@@ -146,6 +158,7 @@ bool Veza::PredajSoketu(const uint8_t* podaci, uint32_t duzina, uint32_t* poslat
             return WSAGetLastError() == WSAEWOULDBLOCK;
         }
         *poslato += static_cast<uint32_t>(ishod);
+        InterlockedExchangeAdd64(&ukupnoPoslato, ishod);
         poslednjiNapredak = GetTickCount64();
     }
     return true;

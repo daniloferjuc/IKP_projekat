@@ -5,6 +5,7 @@
 #endif
 
 #include <winsock2.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -12,6 +13,7 @@
 #include "Klijent.h"
 #include "Konfiguracija.h"
 #include "Mreza.h"
+#include "Veza.h"
 
 static const uint32_t NAJVISE_ZAHTEVA = 10000000;
 static const uint32_t NAJVISE_U_TOKU = 100000;
@@ -105,6 +107,9 @@ static int PosaljiSeriju(const Konfiguracija& konfiguracija, Klijent* klijent, u
         printf(", odgovora u sekundi: %.0f", primljeno / sekundi);
     }
     printf("\n");
+    Saobracaj saobracaj = UkupanSaobracaj();
+    printf("Poslato bajtova: %" PRIu64 ", primljeno bajtova: %" PRIu64 "\n", saobracaj.poslato,
+           saobracaj.primljeno);
     if (status != Status::Ok) {
         printf("Serija nije zavrsena: %s\n", StatusTekst(status));
     }

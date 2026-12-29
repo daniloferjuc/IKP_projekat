@@ -71,6 +71,7 @@ static void TestZahtevIOdgovor() {
     uint32_t duzina = 0;
     PROVERI(druga.Primi(&podaci, &duzina) == Status::Prazno);
 
+    Saobracaj pre = UkupanSaobracaj();
     Zahtev zahtev = { 42, 3, 2400 };
     uint8_t bafer[VELICINA_ZAHTEVA];
     UpisiZahtev(zahtev, bafer);
@@ -92,6 +93,10 @@ static void TestZahtevIOdgovor() {
     PROVERI(ProcitajOdgovor(podaci, duzina, &primljenOdgovor) == Status::Ok);
     PROVERI(primljenOdgovor.ukupanZbir == 280);
     OslobodiOdgovor(&primljenOdgovor);
+
+    Saobracaj posle = UkupanSaobracaj();
+    PROVERI(posle.poslato - pre.poslato == sizeof(bafer) + sizeof(baferOdgovora));
+    PROVERI(posle.primljeno - pre.primljeno == sizeof(bafer) + sizeof(baferOdgovora));
 }
 
 /* Poruka koja stize bajt po bajt ne sme da blokira niti da se izgubi. */
