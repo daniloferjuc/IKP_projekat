@@ -14,13 +14,33 @@ static const DWORD CEKANJE_SELECTA_MS = 20;
 static const DWORD DODATNO_CEKANJE_MS = 5000;
 
 Klijent::Klijent()
-    : konfiguracija(NULL), veza(), uToku(), statistika(), poslednjiId(0), najviseUToku(0),
-      ispisuj(false), otkucajaUSekundi(1), slobodnaMesta(NULL), vezaPrekinuta(NULL), kraj(NULL),
-      nit(NULL) {
+    : konfiguracija(NULL), veza(), uToku(), statistika(), trajanja(NULL), brojTrajanja(0),
+      kapacitetTrajanja(0), proveriSpisak(false), prviNeodgovoren(0), poslednjiNeodgovoren(0),
+      poslednjiId(0), najviseUToku(0), ispisuj(false), otkucajaUSekundi(1), slobodnaMesta(NULL),
+      vezaPrekinuta(NULL), kraj(NULL), nit(NULL) {
 }
 
 Klijent::~Klijent() {
     Zatvori();
+    free(trajanja);
+}
+
+Status Klijent::PripremiMerenje(unsigned int brojZahteva) {
+    if (nit != NULL || trajanja != NULL || brojZahteva == 0) {
+        return Status::NeispravanParametar;
+    }
+    trajanja = static_cast<double*>(calloc(brojZahteva, sizeof(double)));
+    if (trajanja == NULL) {
+        return Status::NemaMemorije;
+    }
+    kapacitetTrajanja = brojZahteva;
+    return Status::Ok;
+}
+
+void Klijent::OcekujNeodgovorene(uint32_t najmanjiId, uint32_t najveciId) {
+    proveriSpisak = true;
+    prviNeodgovoren = najmanjiId;
+    poslednjiNeodgovoren = najveciId;
 }
 
 Status Klijent::Povezi(const Konfiguracija& novaKonfiguracija, unsigned int noviNajviseUToku,
@@ -151,6 +171,27 @@ const StatistikaKlijenta& Klijent::Statistika() const {
     return statistika;
 }
 
+static int UporediTrajanja(const void* prvo, const void* drugo) {
+    double a = *static_cast<const double*>(prvo);
+    double b = *static_cast<const double*>(drugo);
+    return a < b ? -1 : (a > b ? 1 : 0);
+}
+
+double Klijent::Percentil(unsigned int procenat) {
+    if (brojTrajanja == 0) {
+        return 0.0;
+    }
+    qsort(trajanja, brojTrajanja, sizeof(double), UporediTrajanja);
+    // Redni broj od 1, zaokruzen navise.
+    uint64_t redniBroj = (static_cast<uint64_t>(brojTrajanja) * procenat + 99) / 100;
+    if (redniBroj == 0) {
+        redniBroj = 1;
+    } else if (redniBroj > brojTrajanja) {
+        redniBroj = brojTrajanja;
+    }
+    return trajanja[redniBroj - 1];
+}
+
 Obilazak Klijent::OslobodiZahtev(uint64_t, void* vrednost, void*) {
     free(vrednost);
     return Obilazak::Ukloni;
@@ -199,18 +240,86 @@ bool Klijent::ProcitajPrispele() {
     }
 }
 
-/* Racuna koliki zbir treba da bude, na osnovu konfiguracije i spiska neodgovorenih. */
-static uint64_t OcekivaniZbir(const Stablo& stablo, const CvorStabla* cilj,
+/* Vraca true ako je cvor bas taj deo ili se nalazi ispod njega. */
+static bool JeUDelu(const CvorStabla* cvor, const CvorStabla* deo) {
+    while (cvor != NULL && cvor != deo) {
+        cvor = cvor->roditelj;
+    }
+    return cvor != NULL;
+}
+
+/* Racuna koliki zbir dela treba da bude, na osnovu konfiguracije i spiska neodgovorenih. */
+static uint64_t OcekivaniZbir(const Stablo& stablo, const CvorStabla* deo,
                               const Odgovor& odgovor) {
     uint64_t zbir = 0;
-    for (unsigned int i = 0; i < cilj->brojPotrosaca; i++) {
-        zbir += cilj->potrosaci[i]->podaci.potrosnja;
+    for (unsigned int i = 0; i < deo->brojPotrosaca; i++) {
+        zbir += deo->potrosaci[i]->podaci.potrosnja;
     }
     for (uint32_t i = 0; i < odgovor.brojNeodgovorenih; i++) {
         const CvorStabla* potrosac = stablo.Nadji(odgovor.neodgovoreni[i]);
-        zbir -= potrosac != NULL ? potrosac->podaci.potrosnja : 0;
+        zbir -= JeUDelu(potrosac, deo) ? potrosac->podaci.potrosnja : 0;
     }
     return zbir;
+}
+
+/*
+ * Proverava zbir svakog unutrasnjeg cvora od zadatog nanize. Deo koga nema u odgovoru vazi kao
+ * 0 W, pa je to ispravno samo ako nijedan njegov potrosac nije odgovorio.
+ * nadjeno  - povecava se za svaki deo koji postoji u odgovoru
+ */
+static bool IspravniDelovi(const Stablo& stablo, const CvorStabla* deo, const Odgovor& odgovor,
+                           uint32_t* nadjeno) {
+    if (deo->brojDece == 0) {
+        return true;
+    }
+    uint64_t zbir = 0;
+    uint32_t i = 0;
+    while (i < odgovor.brojDelova && odgovor.delovi[i].id != deo->podaci.id) {
+        i++;
+    }
+    if (i < odgovor.brojDelova) {
+        zbir = odgovor.delovi[i].zbir;
+        (*nadjeno)++;
+    }
+    if (zbir != OcekivaniZbir(stablo, deo, odgovor)) {
+        return false;
+    }
+    for (unsigned int j = 0; j < deo->brojDece; j++) {
+        if (!IspravniDelovi(stablo, deo->deca[j], odgovor, nadjeno)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* Proverava ukupan zbir i zbirove svih delova. */
+static bool IspravniZbirovi(const Stablo& stablo, const CvorStabla* cilj,
+                            const Odgovor& odgovor) {
+    uint32_t nadjeno = 0;
+    return odgovor.ukupanZbir == OcekivaniZbir(stablo, cilj, odgovor)
+           && IspravniDelovi(stablo, cilj, odgovor, &nadjeno)
+           && nadjeno == odgovor.brojDelova; // nema nepoznatih ni ponovljenih delova
+}
+
+bool Klijent::IspravanSpisak(const CvorStabla* cilj, const Odgovor& odgovor) const {
+    uint32_t ocekivano = 0;
+    for (unsigned int i = 0; i < cilj->brojPotrosaca; i++) {
+        uint32_t id = cilj->potrosaci[i]->podaci.id;
+        if (id < prviNeodgovoren || id > poslednjiNeodgovoren) {
+            continue;
+        }
+        ocekivano++;
+        uint32_t j = 0;
+        while (j < odgovor.brojNeodgovorenih && odgovor.neodgovoreni[j] != id) {
+            j++;
+        }
+        if (j == odgovor.brojNeodgovorenih) {
+            return false;
+        }
+    }
+    // Svi ocekivani su u spisku, pa isti broj znaci da u njemu nema nikog drugog.
+    StatusOdgovora status = ocekivano > 0 ? StatusOdgovora::Delimican : StatusOdgovora::Potpun;
+    return odgovor.brojNeodgovorenih == ocekivano && odgovor.status == status;
 }
 
 void Klijent::ObradiOdgovor(const Odgovor& odgovor) {
@@ -235,6 +344,10 @@ void Klijent::ObradiOdgovor(const Odgovor& odgovor) {
         statistika.najduzeMs = trajanjeMs;
     }
     statistika.ukupnoMs += trajanjeMs;
+    if (brojTrajanja < kapacitetTrajanja) {
+        trajanja[brojTrajanja] = trajanjeMs;
+        brojTrajanja++;
+    }
 
     if (odgovor.status == StatusOdgovora::NepoznatCilj || cilj == NULL) {
         statistika.nepoznatCilj++;
@@ -244,8 +357,11 @@ void Klijent::ObradiOdgovor(const Odgovor& odgovor) {
         } else {
             statistika.delimicnih++;
         }
-        if (odgovor.ukupanZbir != OcekivaniZbir(konfiguracija->stablo, cilj, odgovor)) {
+        if (!IspravniZbirovi(konfiguracija->stablo, cilj, odgovor)) {
             statistika.pogresanZbir++;
+        }
+        if (proveriSpisak && !IspravanSpisak(cilj, odgovor)) {
+            statistika.pogresanSpisak++;
         }
     }
     if (ispisuj) {

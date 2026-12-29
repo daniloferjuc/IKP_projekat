@@ -28,6 +28,8 @@ static void IspisiUputstvo() {
     printf("  Izvor.exe <konfiguracija> <id> <broj zahteva> [najvise u toku]\n");
     printf("      salje vise zahteva i ispisuje statistiku; ako je ID 0, zahtevi redom traze\n");
     printf("      sve delove iz konfiguracije\n");
+    printf("  Uz broj zahteva na kraju moze da stoji: -neodgovoreni <prvi id> <poslednji id>\n");
+    printf("      proverava da u svakom odgovoru nedostaju tacno potrosaci iz tog opsega\n");
 }
 
 /* Salje jedan zahtev i ceka odgovor, koji ispisuje klijent. Vraca false posle greske. */
@@ -97,10 +99,12 @@ static int PosaljiSeriju(const Konfiguracija& konfiguracija, Klijent* klijent, u
     printf("Poslato zahteva: %u, primljeno odgovora: %u\n", s.poslato, primljeno);
     printf("Potpunih: %u, delimicnih: %u, nepoznat cilj: %u\n", s.potpunih, s.delimicnih,
            s.nepoznatCilj);
-    printf("Pogresan zbir: %u, neocekivanih odgovora: %u\n", s.pogresanZbir, s.neocekivanih);
+    printf("Pogresan zbir: %u, pogresan spisak neodgovorenih: %u, neocekivanih odgovora: %u\n",
+           s.pogresanZbir, s.pogresanSpisak, s.neocekivanih);
     if (primljeno > 0) {
-        printf("Trajanje zahteva: najkrace %.1f ms, prosecno %.1f ms, najduze %.1f ms\n",
-               s.najkraceMs, s.ukupnoMs / primljeno, s.najduzeMs);
+        printf("Trajanje zahteva: najkrace %.2f ms, prosecno %.2f ms, p95 %.2f ms, "
+               "najduze %.2f ms\n",
+               s.najkraceMs, s.ukupnoMs / primljeno, klijent->Percentil(95), s.najduzeMs);
     }
     printf("Ukupno vreme: %.2f s", sekundi);
     if (sekundi > 0) {
@@ -114,16 +118,47 @@ static int PosaljiSeriju(const Konfiguracija& konfiguracija, Klijent* klijent, u
         printf("Serija nije zavrsena: %s\n", StatusTekst(status));
     }
     return status == Status::Ok && primljeno == brojZahteva && s.pogresanZbir == 0
-                   && s.neocekivanih == 0
+                   && s.pogresanSpisak == 0 && s.neocekivanih == 0
                ? 0
                : 1;
 }
 
+/* Potrosaci za koje se ocekuje da ne odgovore. */
+struct OpsegNeodgovorenih {
+    bool zadat;
+    uint32_t prviId;
+    uint32_t poslednjiId;
+};
+
+/*
+ * Cita opciju -neodgovoreni sa kraja argumenata i smanjuje njihov broj, da ostali ostanu isti kao
+ * bez nje. Vraca false ako opcija nije ispravna.
+ */
+static bool ProcitajOpseg(int* brojArgumenata, char* argumenti[], OpsegNeodgovorenih* opseg) {
+    int polozaj = *brojArgumenata - 3;
+    if (polozaj < 4 || strcmp(argumenti[polozaj], "-neodgovoreni") != 0) {
+        return true;
+    }
+    *brojArgumenata = polozaj;
+    opseg->zadat = true;
+    return ProcitajBroj(argumenti[polozaj + 1], UINT32_MAX, &opseg->prviId)
+           && ProcitajBroj(argumenti[polozaj + 2], UINT32_MAX, &opseg->poslednjiId)
+           && opseg->prviId <= opseg->poslednjiId;
+}
+
 /* Povezuje se i radi u izabranom rezimu. Vraca izlazni kod programa. */
 static int PokreniIzvor(const Konfiguracija& konfiguracija, int brojArgumenata, uint32_t id,
-                        uint32_t brojZahteva, uint32_t najviseUToku) {
+                        uint32_t brojZahteva, uint32_t najviseUToku,
+                        const OpsegNeodgovorenih& opseg) {
     bool serija = brojArgumenata >= 4;
     Klijent klijent;
+    if (serija && klijent.PripremiMerenje(brojZahteva) != Status::Ok) {
+        printf("Nema memorije za merenje %u zahteva\n", brojZahteva);
+        return 1;
+    }
+    if (opseg.zadat) {
+        klijent.OcekujNeodgovorene(opseg.prviId, opseg.poslednjiId);
+    }
     Status status = klijent.Povezi(konfiguracija, serija ? najviseUToku : 1, !serija);
     if (status != Status::Ok) {
         printf("Povezivanje sa korenom nije uspelo: %s\n", StatusTekst(status));
@@ -148,7 +183,9 @@ int main(int brojArgumenata, char* argumenti[]) {
     uint32_t id = 0;
     uint32_t brojZahteva = 1;
     uint32_t najviseUToku = PODRAZUMEVANO_U_TOKU;
-    if (brojArgumenata < 2 || brojArgumenata > 5
+    OpsegNeodgovorenih opseg = {};
+    if (!ProcitajOpseg(&brojArgumenata, argumenti, &opseg)
+        || brojArgumenata < 2 || brojArgumenata > 5
         || (brojArgumenata > 2 && !ProcitajBroj(argumenti[2], UINT32_MAX, &id))
         || (brojArgumenata > 3 && !ProcitajBroj(argumenti[3], NAJVISE_ZAHTEVA, &brojZahteva))
         || (brojArgumenata > 4 && !ProcitajBroj(argumenti[4], NAJVISE_U_TOKU, &najviseUToku))
@@ -173,7 +210,7 @@ int main(int brojArgumenata, char* argumenti[]) {
         return 1;
     }
     int rezultat =
-        PokreniIzvor(konfiguracija, brojArgumenata, id, brojZahteva, najviseUToku);
+        PokreniIzvor(konfiguracija, brojArgumenata, id, brojZahteva, najviseUToku, opseg);
     MrezaUgasi();
     return rezultat;
 }

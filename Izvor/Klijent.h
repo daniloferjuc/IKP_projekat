@@ -15,7 +15,8 @@ struct StatistikaKlijenta {
     unsigned int potpunih;
     unsigned int delimicnih;
     unsigned int nepoznatCilj;
-    unsigned int pogresanZbir;      // zbir se ne slaze sa konfiguracijom i neodgovorenima
+    unsigned int pogresanZbir;      // ukupan zbir ili zbir nekog dela se ne slaze sa konfiguracijom
+    unsigned int pogresanSpisak;    // spisak neodgovorenih nije onakav kakav se ocekuje
     unsigned int neocekivanih;      // ponovljen odgovor ili odgovor na nepostojeci zahtev
     double najkraceMs;
     double najduzeMs;
@@ -38,6 +39,20 @@ public:
 
     Klijent(const Klijent&) = delete;
     Klijent& operator=(const Klijent&) = delete;
+
+    /*
+     * Priprema pamcenje trajanja svakog zahteva, za metodu Percentil. Poziva se pre Povezi.
+     * brojZahteva  - koliko ce najvise zahteva biti poslato; trajanja preko toga se ne pamte
+     * Vraca Ok, NeispravanParametar ili NemaMemorije.
+     */
+    Status PripremiMerenje(unsigned int brojZahteva);
+
+    /*
+     * Zadaje da potrosaci sa ID-jem od najmanjiId do najveciId ne odgovaraju, a da svi ostali
+     * odgovaraju. Tada se za svaki odgovor proverava i spisak neodgovorenih. Poziva se pre
+     * Povezi. Bez ovoga se spisak ne proverava.
+     */
+    void OcekujNeodgovorene(uint32_t najmanjiId, uint32_t najveciId);
 
     /*
      * Povezuje se sa korenom i pokrece nit koja prima odgovore.
@@ -68,6 +83,12 @@ public:
     /* Vraca rezultate. Poziva se posle metode SacekajSve ili Zatvori. */
     const StatistikaKlijenta& Statistika() const;
 
+    /*
+     * Vraca trajanje u milisekundama od kog nije duze zadati procenat zahteva, na primer 95.
+     * Poziva se posle metode Zatvori. Vraca 0 ako nijedno trajanje nije zapamceno.
+     */
+    double Percentil(unsigned int procenat);
+
 private:
     struct ZahtevUToku {
         uint32_t ciljniId;
@@ -81,6 +102,8 @@ private:
     /* Cita sve prispele odgovore. Vraca false ako vezu treba zatvoriti. */
     bool ProcitajPrispele();
     void ObradiOdgovor(const Odgovor& odgovor);
+    /* Uporedjuje spisak neodgovorenih sa onim koji je zadat metodom OcekujNeodgovorene. */
+    bool IspravanSpisak(const CvorStabla* cilj, const Odgovor& odgovor) const;
 
     /*
      * Ceka jedno mesto na semaforu, ali ne duze od najveceg budzeta korena sa rezervom.
@@ -92,6 +115,12 @@ private:
     Veza veza;
     HashMapa uToku;                 // requestId -> ZahtevUToku*
     StatistikaKlijenta statistika;  // dok nit radi, menja je samo ona, osim polja poslato
+    double* trajanja;               // u ms, redom kojim stizu odgovori; NULL ako se ne pamte
+    unsigned int brojTrajanja;
+    unsigned int kapacitetTrajanja;
+    bool proveriSpisak;
+    uint32_t prviNeodgovoren;
+    uint32_t poslednjiNeodgovoren;
     uint64_t poslednjiId;
     unsigned int najviseUToku;
     bool ispisuj;
