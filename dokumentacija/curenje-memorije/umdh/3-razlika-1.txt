@@ -1,0 +1,65 @@
+// Debug library initialized ...
+7FF6DBAD0000-7FF6DBADFFFF DBGHELP: Cvor - private symbols & lines 
+        C:\Users\User\Desktop\IKP_Projekat - Copy\x64\Release\Cvor.pdb
+7FFC886F0000-7FFC8895BFFF DBGHELP: ntdll - public symbols  
+        C:\Users\User\AppData\Local\Temp\ikp_simboli\ntdll.pdb\803C635F6BE3456C1FF07A4D2E3DF26E1\ntdll.pdb
+7FFC86D60000-7FFC86E2AFFF DBGHELP: KERNEL32 - public symbols  
+        C:\Users\User\AppData\Local\Temp\ikp_simboli\kernel32.pdb\0BF637B6DECE13039ECF6DBB56047E071\kernel32.pdb
+7FFC85E10000-7FFC86216FFF DBGHELP: KERNELBASE - public symbols  
+        C:\Users\User\AppData\Local\Temp\ikp_simboli\kernelbase.pdb\651A15F1512AA7247B3E8DBBB8E041401\kernelbase.pdb
+7FFC88430000-7FFC884AFFFF DBGHELP: WS2_32 - public symbols  
+        C:\Users\User\AppData\Local\Temp\ikp_simboli\ws2_32.pdb\7153DF0E612ADA0335268A1A19C6159E1\ws2_32.pdb
+7FFC85A60000-7FFC85BABFFF DBGHELP: ucrtbase - public symbols  
+        C:\Users\User\AppData\Local\Temp\ikp_simboli\ucrtbase.pdb\A362BE76B27BDC741D84737754DADCC01\ucrtbase.pdb
+7FFC87000000-7FFC87117FFF DBGHELP: RPCRT4 - public symbols  
+        C:\Users\User\AppData\Local\Temp\ikp_simboli\rpcrt4.pdb\2DCF82848030E57C7BC78CBF327DBFD01\rpcrt4.pdb
+7FFC68650000-7FFC6865AFFF DBGHELP: VCRUNTIME140_1 - public symbols  
+        C:\Users\User\AppData\Local\Temp\ikp_simboli\vcruntime140_1.amd64.pdb\2296809DC614CDC2E175A842474428251\vcruntime140_1.amd64.pdb
+7FFC66370000-7FFC6638DFFF DBGHELP: VCRUNTIME140 - private symbols & lines 
+        C:\Users\User\AppData\Local\Temp\ikp_simboli\vcruntime140.amd64.pdb\724C8CA145D5E1813863A893D4FED39E1\vcruntime140.amd64.pdb
+7FFC84560000-7FFC845CAFFF DBGHELP: mswsock - public symbols  
+        C:\Users\User\AppData\Local\Temp\ikp_simboli\mswsock.pdb\854F428F2F0194BEA5998440385C29361\mswsock.pdb
+//                                                                          
+// Each log entry has the following syntax:                                 
+//                                                                          
+// + BYTES_DELTA (NEW_BYTES - OLD_BYTES) NEW_COUNT allocs BackTrace TRACEID 
+// + COUNT_DELTA (NEW_COUNT - OLD_COUNT) BackTrace TRACEID allocations      
+//     ... stack trace ...                                                  
+//                                                                          
+// where:                                                                   
+//                                                                          
+//     BYTES_DELTA - increase in bytes between before and after log         
+//     NEW_BYTES - bytes in after log                                       
+//     OLD_BYTES - bytes in before log                                      
+//     COUNT_DELTA - increase in allocations between before and after log   
+//     NEW_COUNT - number of allocations in after log                       
+//     OLD_COUNT - number of allocations in before log                      
+//     TRACEID - decimal index of the stack trace in the trace database     
+//         (can be used to search for allocation instances in the original  
+//         UMDH logs).                                                      
+//                                                                          
+
+
+-     408 (      0 -    408)      0 allocs	BackTraceAF44A228
+-       3 (      0 -      3)	BackTraceAF44A228	allocations
+
+	ntdll!RtlpCallInterceptRoutine+2AC
+	ntdll!RtlpAllocateNTHeapInternal+4AE
+	ntdll!RtlAllocateHeap+ABB
+	ntdll!TppAllocThreadData+41
+	ntdll!TppWorkerThread+D8
+	KERNEL32!BaseThreadInitThunk+17
+	ntdll!RtlUserThreadStart+2C
+
+-    2736 (      0 -   2736)      0 allocs	BackTraceAF44A568
+-       3 (      0 -      3)	BackTraceAF44A568	allocations
+
+	ntdll!RtlpCallInterceptRoutine+2AC
+	ntdll!RtlpAllocateNTHeapInternal+4AE
+	ntdll!RtlAllocateHeap+ABB
+	ntdll!TppWorkerThread+D03
+	KERNEL32!BaseThreadInitThunk+17
+	ntdll!RtlUserThreadStart+2C
+
+
+Total decrease ==   3144 requested +    264 overhead =   3408
