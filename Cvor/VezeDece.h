@@ -43,6 +43,7 @@ public:
     /* Dodaje u skup sve otvorene veze. */
     void DodajUSkup(SkupSoketa* skup);
 
+    /* Vraca broj veza, otvorenih i zatvorenih. Deca sa istom adresom i portom dele vezu. */
     unsigned int BrojVeza() const;
 
     /* Vraca vezu po rednom broju, od 0 do BrojVeza() - 1, ili NULL ako nije otvorena. */

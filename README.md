@@ -81,7 +81,7 @@ cvor 10  2           Potrosac_A  127.0.0.1  5101  150
 
 | Provera | Pokretanje |
 |---|---|
-| Testovi ispravnosti (65) | `x64\Debug\TestStruktura.exe` |
+| Testovi ispravnosti (66) | `x64\Debug\TestStruktura.exe` |
 | Stress testovi | `skripte\pokreni_stress.bat` |
 | Stress test sa profilerom | `skripte\pokreni_stress.bat -Profil` |
 | Curenje memorije i handle-ova (UMDH) | `skripte\pokreni_proveru_curenja.bat` |

@@ -95,12 +95,16 @@ private:
         LONGLONG vremeSlanja;       // QueryPerformanceCounter
     };
 
+    /* Pocetna funkcija niti koja prima odgovore. Parametar je Klijent*. */
     static DWORD WINAPI NitOdgovori(LPVOID parametar);
+    /* Za HashMapa::Obidji: oslobadja zapis zahteva na koji nije stigao odgovor. */
     static Obilazak OslobodiZahtev(uint64_t kljuc, void* vrednost, void* kontekst);
 
+    /* Prima odgovore do dogadjaja kraj ili prekida veze. */
     void PrimajOdgovore();
     /* Cita sve prispele odgovore. Vraca false ako vezu treba zatvoriti. */
     bool ProcitajPrispele();
+    /* Meri trajanje, proverava zbirove i spisak i oslobadja mesto za sledeci zahtev. */
     void ObradiOdgovor(const Odgovor& odgovor);
     /* Uporedjuje spisak neodgovorenih sa onim koji je zadat metodom OcekujNeodgovorene. */
     bool IspravanSpisak(const CvorStabla* cilj, const Odgovor& odgovor) const;

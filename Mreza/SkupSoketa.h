@@ -29,7 +29,9 @@ public:
      */
     void Cekaj(DWORD cekanjeMs);
 
+    /* Vraca true ako je poslednje cekanje pokazalo da soket ima sta da se procita. */
     bool MozeCitanje(SOCKET soket) const;
+    /* Vraca true ako je poslednje cekanje pokazalo da soket moze da primi jos bajtova. */
     bool MozePisanje(SOCKET soket) const;
 
 private:

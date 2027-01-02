@@ -117,34 +117,49 @@ private:
         ListaZavrsenih zavrseni;
     };
 
+    /* Pocetne funkcije niti. Parametar je ServerCvora*. */
     static DWORD WINAPI NitPrijem(LPVOID parametar);
     static DWORD WINAPI NitRadnik(LPVOID parametar);
     static DWORD WINAPI NitKolektor(LPVOID parametar);
     static DWORD WINAPI NitTajmer(LPVOID parametar);
 
     // Nit-Prijem
+    /* Prihvata veze, cita zahteve i salje ostatke odgovora, do kraja gasenja. */
     void Prijem();
+    /* Cita zahteve sa jedne veze i stavlja ih u red. Posle greske zatvara vezu. */
     void CitajZahteve(unsigned int mesto);
+    /* Vraca lokalni rok: koren ga racuna iz konfiguracije, a ostali iz preostalog vremena. */
     ULONGLONG IzracunajRok(const Zahtev& zahtev) const;
     /* Stavlja sacuvani zahtev u red. Ako je red pun, zahtev ostaje sacuvan. */
     void DodajSacuvani();
 
     // Radne niti
+    /* Upisuje stanje zahteva u mapu i prosledjuje zahtev deci. Ne ceka njihove odgovore. */
     void ObradiZahtev(const PrimljenZahtev& primljen);
+    /* Odgovara umesto trazenog potrosaca odmah, kasnije ili nikako, prema podesavanju. */
     void ObradiKaoPotrosac(const PrimljenZahtev& primljen);
+    /*
+     * Salje zahtev deci koja ucestvuju u njemu. Dete kome ne moze da se posalje je nedostupno.
+     * sada  - isto vreme sa kojim je napravljeno stanje zahteva
+     */
     void PosaljiDeci(const PrimljenZahtev& primljen, uint64_t interniId, const CvorStabla* cilj,
                      ULONGLONG sada);
 
     // Nit-Kolektor
+    /* Prima odgovore dece i salje ostatke zahteva, do dogadjaja krajObrade. */
     void Kolektor();
     /* Cita odgovore sa jedne veze. Vraca false ako vezu treba zatvoriti. */
     bool CitajOdgovore(unsigned int mesto);
+    /* Dodaje odgovor stanju zahteva, a ako je poslednji, salje rezultat. Zakasneo ignorise. */
     void DodajOdgovor(const CvorStabla* dete, const Odgovor& odgovor);
+    /* Zatvara vezu i u svim zahtevima oznacava decu na njoj kao nedostupnu. */
     void PrekiniVezuDece(unsigned int mesto);
 
     // Tajmer nit
+    /* Zavrsava zahteve kojima je istekao rok i salje dospele odlozene odgovore. */
     void Tajmer();
 
+    /* Funkcije za HashMapa::Obidji. Kontekst je PrekidVeze*, odnosno ProveraRokova*. */
     static Obilazak ObidjiPrekid(uint64_t kljuc, void* vrednost, void* kontekst);
     static Obilazak ObidjiRokove(uint64_t kljuc, void* vrednost, void* kontekst);
 
@@ -153,10 +168,14 @@ private:
 
     /* Salje odgovor za zavrseno stanje i oslobadja ga. Mapa ne sme biti zakljucana. */
     void PosaljiRezultat(StanjeZahteva* stanje);
+    /* Isto za sva stanja u listi. */
     void PosaljiRezultate(const ListaZavrsenih& lista);
+    /* Salje potrosnju jednog potrosaca. */
     void PosaljiOdgovorPotrosaca(const Posiljalac& posiljalac, uint64_t requestId,
                                  const CvorStabla* potrosac);
+    /* Odgovara da trazeni deo ne postoji ispod ovog cvora. */
     void PosaljiNepoznatCilj(const PrimljenZahtev& primljen);
+    /* Upisuje odgovor u bafer i predaje ga vezi. Koriste je sve prethodne metode. */
     void PosaljiOdgovor(const Posiljalac& posiljalac, const Odgovor& odgovor);
 
     const Konfiguracija* konfiguracija;
@@ -171,7 +190,7 @@ private:
     StatistikaCvora statistika;             // menja se i cita samo preko Interlocked funkcija
 
     PrimljenZahtev* sacuvani;               // zahtev za koji nije bilo mesta u redu
-    volatile LONGLONG poslednjiInterniId;   // koristi samo koren
+    volatile LONGLONG poslednjiInterniId;   // broji zahteve ovog cvora, od 1
 
     HANDLE gasenje;                         // dogadjaj: ne primaju se novi zahtevi
     HANDLE prijemZavrsen;                   // dogadjaj: Nit-Prijem vise nista ne dodaje u red

@@ -360,6 +360,48 @@ static void TestRokPovezivanja() {
     closesocket(dostupno);
 }
 
+/*
+ * Koren je nasilno prekinut, a zahtev koji je poslao jos traje u deci. Nov koren broji zahteve
+ * ispocetka, pa njegov prvi zahtev ima isti broj kao stari, a trazi drugi deo. Mora da dobije
+ * svoj, potpun rezultat.
+ */
+static void TestPonovoPokrenutKoren() {
+    TestnoStablo stablo(5000, 200, PodesavanjaCvora());
+    PROVERI(stablo.Server(POTROSACI_12_13)->PodesiPotrosaca(12, 2000, false) == Status::Ok);
+    stablo.Ugasi(KOREN);
+    stablo.Pokreni();
+    ServerCvora* region = stablo.Server(REGION_2);
+    ServerCvora* podregion = stablo.Server(PODREGION);
+
+    // Stari koren glumi obicna veza, jer bi ServerCvora pri gasenju sacekao kraj zahteva.
+    {
+        Veza stariKoren;
+        PoveziSaCvorom(&stariKoren, Port(2));
+        PosaljiZahtev(&stariKoren, 1, 12, 5400);
+        SacekajPrijem(podregion, 1);
+    }
+
+    HANDLE prekid = CreateEvent(NULL, TRUE, FALSE, NULL);
+    ZAHTEVAJ(prekid != NULL);
+    {
+        ServerCvora noviKoren;
+        ZAHTEVAJ(noviKoren.Napravi(stablo.Podaci(), 1, PodesavanjaCvora()) == Status::Ok);
+        ZAHTEVAJ(noviKoren.Pokreni(prekid) == Status::Ok);
+        Veza izvor;
+        PoveziSaKorenom(&izvor);
+        PosaljiZahtev(&izvor, 1, 3);
+        SacekajPrijem(podregion, 2);
+        PROVERI(region->Statistika().potpunih == 0); // stari zahtev jos traje
+
+        Odgovor odgovor = {};
+        ZAHTEVAJ(PrimiOdgovor(&izvor, &odgovor, NAJDUZI_ODGOVOR_MS));
+        PROVERI(odgovor.requestId == 1);
+        PROVERI(odgovor.status == StatusOdgovora::Potpun && odgovor.ukupanZbir == 280);
+        OslobodiOdgovor(&odgovor);
+    }
+    CloseHandle(prekid);
+}
+
 /* Neispravna poruka zatvara samo vezu sa koje je stigla. */
 static void TestNeispravnaPorukaIzvora() {
     TestnoStablo stablo(2000, 200, PodesavanjaCvora());
@@ -389,6 +431,7 @@ void TestoviSistema() {
     PokreniTest("Sistem: gasenje uz spor Izvor", TestGasenjeUzSporIzvor);
     PokreniTest("Sistem: gasenje usporenog potrosaca", TestGasenjePotrosaca);
     PokreniTest("Sistem: rok za povezivanje sa decom", TestRokPovezivanja);
+    PokreniTest("Sistem: ponovo pokrenut koren", TestPonovoPokrenutKoren);
     PokreniTest("Sistem: neispravna poruka Izvora", TestNeispravnaPorukaIzvora);
     MrezaUgasi();
 }

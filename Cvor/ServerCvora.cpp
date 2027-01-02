@@ -330,11 +330,9 @@ void ServerCvora::ObradiZahtev(const PrimljenZahtev& primljen) {
         delete stanje;
         return;
     }
-    // Koren dodeljuje broj koji vazi u celom stablu, jer dva Izvora mogu da posalju isti.
-    uint64_t interniId = primljen.zahtev.requestId;
-    if (cvor->roditelj == NULL) {
-        interniId = static_cast<uint64_t>(InterlockedIncrement64(&poslednjiInterniId));
-    }
+    // Svaki cvor dodeljuje svoj broj, koji vazi samo u njegovoj mapi i na vezama sa decom. Brojevi
+    // koje biraju posiljaoci mogu da se ponove: salju ih dva Izvora ili ponovo pokrenut roditelj.
+    uint64_t interniId = static_cast<uint64_t>(InterlockedIncrement64(&poslednjiInterniId));
     stanje->interniId = interniId;
     stanje->originalniId = primljen.zahtev.requestId;
     stanje->posiljalac = primljen.posiljalac;
